@@ -2,6 +2,7 @@ package com.criticalpickle.blocklets.block.entity;
 
 import com.criticalpickle.blocklets.registration.ModBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -35,6 +36,7 @@ public class IncubationChamberBlockEntity extends BlockEntity {
     };
     private int growthCounter = 0;
     private UUID blockletOwnerUUID = null;
+    private Direction itemFacing = Direction.NORTH;
 
     public void setBlockletOwnerUUID(UUID owner) {
         this.blockletOwnerUUID = owner;
@@ -58,6 +60,15 @@ public class IncubationChamberBlockEntity extends BlockEntity {
 
     public void resetGrowthCounter() {
         this.growthCounter = 0;
+    }
+
+    public Direction getItemFacing() {
+        return itemFacing;
+    }
+
+    public void setItemFacing(Direction itemFacing) {
+        this.itemFacing = itemFacing;
+        setChanged();
     }
 
     public ItemStackHandler getInventory() {
@@ -110,6 +121,8 @@ public class IncubationChamberBlockEntity extends BlockEntity {
         if (this.getBlockletOwnerUUID() != null) {
             tag.putUUID("IncubationOwner", this.getBlockletOwnerUUID());
         }
+        tag.putInt("growthTicks", this.growthCounter);
+        tag.putString("itemFacing", getItemFacing().getName());
     }
 
     @Override
@@ -118,6 +131,12 @@ public class IncubationChamberBlockEntity extends BlockEntity {
         getInventory().deserializeNBT(registries, tag.getCompound("inventory"));
         if (tag.contains("IncubationOwner")) {
             this.setBlockletOwnerUUID(tag.getUUID("IncubationOwner"));
+        }
+        if (tag.contains("growthTicks")) {
+            this.growthCounter = tag.getInt("growthTicks");
+        }
+        if (tag.contains("itemFacing")) {
+            setItemFacing(Direction.byName(tag.getString("itemFacing")));
         }
     }
 

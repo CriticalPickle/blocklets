@@ -7,6 +7,7 @@ import com.criticalpickle.blocklets.entity.custom.BlockletEntity;
 import com.criticalpickle.blocklets.registration.ModEntityTypes;
 import com.criticalpickle.blocklets.util.BlockletMaterials;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -16,6 +17,7 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -46,24 +48,31 @@ public class IncubationChamberBlockEntityRenderer implements BlockEntityRenderer
                 final ItemStack stack = entityInventory.getStackInSlot(i);
                 if (stack.isEmpty()) continue;
                 final ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
+                final Direction itemFacing = blockEntity.getItemFacing();
                 poseStack.pushPose();
 
-                float xOffset = 0.45f;
-                float yOffset = 0.325f;
+                // Find horizontal and vertical offsets.
+                float hOffset = 0.45f;
+                float vOffset = 0.325f;
                 if (i == BlockletMaterials.EYES.getInventoryIndex()) {
-                    xOffset = 0.55f;
-                    yOffset = 0.775f;
+                    hOffset = 0.55f;
+                    vOffset = 0.775f;
                 }
                 else if (i == BlockletMaterials.BODY.getInventoryIndex()) {
-                    yOffset = 0.625f;
-                    xOffset = 0.3f;
+                    vOffset = 0.625f;
+                    hOffset = 0.3f;
                 }
                 else if (i == BlockletMaterials.ARMS.getInventoryIndex()) {
-                    yOffset = 0.475f;
-                    xOffset = 0.7f;
+                    vOffset = 0.475f;
+                    hOffset = 0.7f;
                 }
 
-                poseStack.translate(xOffset, yOffset, 0.5f);
+                if (itemFacing == Direction.NORTH || itemFacing == Direction.SOUTH) {
+                    poseStack.translate(hOffset, vOffset, 0.5f);
+                }
+                else {
+                    poseStack.translate(0.5f, vOffset, hOffset);
+                }
                 poseStack.scale(0.25f, 0.25f, 0.25f);
                 itemRenderer.renderStatic(stack, ItemDisplayContext.FIXED, lightTexture, OverlayTexture.NO_OVERLAY, poseStack, multiBufferSource, level, 1);
                 poseStack.popPose();
@@ -81,6 +90,7 @@ public class IncubationChamberBlockEntityRenderer implements BlockEntityRenderer
             poseStack.pushPose();
             poseStack.translate(0.5f, 0.19f, 0.5f);
             poseStack.scale(scale, scale, scale);
+            poseStack.mulPose(Axis.YP.rotationDegrees(-blockEntity.getItemFacing().toYRot()));
 
             entityDispatcher.render(
                     blocklet, 0.0, 0.0, 0.0, 0.0f,
