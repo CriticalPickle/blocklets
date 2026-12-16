@@ -255,6 +255,7 @@ public class MineAccessibleBlocksGoal extends Goal {
             return;
         }
 
+        // This check is still needed as blocks like dirt do not have a correct tool, but will still drop.
         final float harvestValue = tool.isCorrectToolForDrops(targetBlockState) ? 30.0f : 100.0f;
         final float destroySpeed = tool.getDestroySpeed(targetBlockState);
         final float hardness = targetBlockState.getDestroySpeed(level, this.targetBlockPos);
@@ -265,7 +266,6 @@ public class MineAccessibleBlocksGoal extends Goal {
 
         float damagePerTick = destroySpeed / hardness / harvestValue;
         if (damagePerTick > 1.0f) damagePerTick = 1.0f;
-
         this.miningProgress += damagePerTick;
 
         int stage = Math.clamp((int) (this.miningProgress * 10.0f), 0, 9);
