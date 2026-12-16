@@ -180,7 +180,7 @@ public class BlockletEntity extends PathfinderMob implements OwnableEntity {
     public void setItemSlot(@NotNull EquipmentSlot slot, @NotNull ItemStack stack) {
         super.setItemSlot(slot, stack);
         if (slot == EquipmentSlot.MAINHAND && !level().isClientSide()) {
-            goalManager.setNewGoal = false;
+            goalManager.foundGoal = false;
             goalManager.updateMiningGoal();
             goalManager.updateMeleeAttackGoal();
             goalManager.updateHusbandryGoal();
@@ -308,6 +308,9 @@ public class BlockletEntity extends PathfinderMob implements OwnableEntity {
         return this.entityData.get(BLOCKLET_BLOCK);
     }
 
+    // Note: This could theoretically be replaced by getMainHandItem call in all locations,
+    // but this provides better self documentation and dynamic ability to swap out the functionality
+    // later, if desired.
     public ItemStack getEquippedItem() {
         return this.getMainHandItem();
     }
