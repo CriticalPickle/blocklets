@@ -1,10 +1,7 @@
 package com.criticalpickle.blocklets.block.entity;
 
 import com.criticalpickle.blocklets.registration.ModBlockEntities;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -43,6 +40,7 @@ public class IncubationChamberBlockEntity extends BlockEntity {
     };
     private int growthCounter = 0;
     private EntityReference<LivingEntity> blockletOwner = null;
+    private Direction itemFacing = Direction.NORTH;
 
     public IncubationChamberBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.INCUBATION_CHAMBER_BE.get(), pos, blockState);
@@ -66,6 +64,15 @@ public class IncubationChamberBlockEntity extends BlockEntity {
 
     public void resetGrowthCounter() {
         this.growthCounter = 0;
+    }
+
+    public Direction getItemFacing() {
+        return itemFacing;
+    }
+
+    public void setItemFacing(Direction itemFacing) {
+        this.itemFacing = itemFacing;
+        setChanged();
     }
 
     public ItemStacksResourceHandler getInventory() {
@@ -138,6 +145,8 @@ public class IncubationChamberBlockEntity extends BlockEntity {
         if (this.getBlockletOwner() != null) {
             this.getBlockletOwner().store(output, "IncubationOwner");
         }
+        output.putInt("growthTicks", this.growthCounter);
+        output.putString("itemFacing", getItemFacing().getName());
     }
 
     @Override
@@ -159,6 +168,9 @@ public class IncubationChamberBlockEntity extends BlockEntity {
                     uuid -> this.setBlockletOwner(EntityReference.of(uuid))
             );
         }
+
+        this.growthCounter = input.getIntOr("growthTicks", 0);
+        setItemFacing(Direction.byName(input.getStringOr("itemFacing", Direction.NORTH.getName())));
     }
 
     @Override
