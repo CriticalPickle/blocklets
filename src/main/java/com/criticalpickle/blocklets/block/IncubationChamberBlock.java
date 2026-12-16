@@ -208,10 +208,11 @@ public class IncubationChamberBlock extends BaseEntityBlock implements LiquidBlo
                     entityInventory.set(partIndex, ItemResource.of(item), limit);
                     if (!player.isCreative()) stack.shrink(limit);
                     level.sendBlockUpdated(pos, state, level.getBlockState(pos), Block.UPDATE_ALL);
+                    entity.setBlockletOwner(EntityReference.of(player));
+                    entity.setItemFacing(player.getDirection().getOpposite());
                     level.playSound(
                             null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1f, 1f
                     );
-                    entity.setBlockletOwner(EntityReference.of(player));
                     return InteractionResult.SUCCESS;
                 }
             }
