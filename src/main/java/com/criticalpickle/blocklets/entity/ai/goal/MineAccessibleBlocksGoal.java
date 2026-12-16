@@ -11,7 +11,6 @@ import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -136,8 +135,11 @@ public class MineAccessibleBlocksGoal extends Goal {
         );
 
         for (BlockPos blockPos : possibleBlockPositions) {
-            if (!level.getBlockState(blockPos).is(this.targets)) continue;
+            final BlockState possibleState = level.getBlockState(blockPos);
+            final ItemStack heldItem = this.minerMob.getMainHandItem();
+            if (!possibleState.is(this.targets)) continue;
             if (MiningClaimManager.isClaimed(level, blockPos)) continue;
+            if (possibleState.requiresCorrectToolForDrops() && !heldItem.isCorrectToolForDrops(possibleState)) continue;
             if (!blockVisible(blockPos)) continue;
 
             final BlockPos standingPos = findStandingSpot(blockPos);
@@ -247,7 +249,12 @@ public class MineAccessibleBlocksGoal extends Goal {
 
         final Level level = this.minerMob.level();
         final BlockState targetBlockState = level.getBlockState(this.targetBlockPos);
-        final ItemStack tool = this.minerMob.getItemBySlot(EquipmentSlot.MAINHAND);
+        final ItemStack tool = this.minerMob.getMainHandItem();
+        if (targetBlockState.requiresCorrectToolForDrops() && !tool.isCorrectToolForDrops(targetBlockState)) {
+            stop();
+            return;
+        }
+
         final float harvestValue = tool.isCorrectToolForDrops(targetBlockState) ? 30.0f : 100.0f;
         final float destroySpeed = tool.getDestroySpeed(targetBlockState);
         final float hardness = targetBlockState.getDestroySpeed(level, this.targetBlockPos);
@@ -255,6 +262,7 @@ public class MineAccessibleBlocksGoal extends Goal {
             stop();
             return;
         }
+
         float damagePerTick = destroySpeed / hardness / harvestValue;
         if (damagePerTick > 1.0f) damagePerTick = 1.0f;
 

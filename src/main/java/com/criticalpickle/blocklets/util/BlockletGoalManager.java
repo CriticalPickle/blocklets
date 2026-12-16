@@ -7,7 +7,6 @@ import com.criticalpickle.blocklets.entity.ai.goal.MineAccessibleBlocksGoal;
 import com.criticalpickle.blocklets.entity.custom.BlockletEntity;
 import com.criticalpickle.blocklets.registration.ModTags;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -27,7 +26,7 @@ import java.util.stream.Collectors;
 public class BlockletGoalManager {
     private final BlockletEntity blocklet;
     private final Set<String> blockletActions;
-    public boolean setNewGoal;
+    public boolean foundGoal;
 
     public BlockletGoalManager(BlockletEntity blocklet) {
         this.blocklet = blocklet;
@@ -53,7 +52,7 @@ public class BlockletGoalManager {
         blocklet.goalSelector.removeGoal(getActionGoal());
         blocklet.goalSelector.addGoal(2, goal);
         blocklet.targetSelector.removeAllGoals(_ -> true); // Remove all
-        setNewGoal = true;
+        foundGoal = true;
         logAction();
     }
 
@@ -116,11 +115,14 @@ public class BlockletGoalManager {
      * Adds the mining goal depending on status of main hand equipment slot.
      */
     public void updateMiningGoal() {
-        final boolean isPickaxeTool = blocklet.getItemBySlot(EquipmentSlot.MAINHAND).is(ItemTags.PICKAXES);
+        final boolean isPickaxe = blocklet.getEquippedItem().is(ItemTags.PICKAXES);
         final Goal actionGoal = getActionGoal();
 
-        if (isPickaxeTool && !(actionGoal instanceof MineAccessibleBlocksGoal)) {
+        if (isPickaxe && !(actionGoal instanceof MineAccessibleBlocksGoal)) {
             setMineAction();
+        }
+        else if (isPickaxe) {
+            foundGoal = true;
         }
     }
 
@@ -128,11 +130,14 @@ public class BlockletGoalManager {
      * Adds the melee attack goal depending on status of main hand equipment slot.
      */
     public void updateMeleeAttackGoal() {
-        final boolean isAxe = blocklet.getItemBySlot(EquipmentSlot.MAINHAND).is(ItemTags.AXES);
+        final boolean isAxe = blocklet.getEquippedItem().is(ItemTags.AXES);
         final Goal actionGoal = getActionGoal();
 
         if (isAxe && !(actionGoal instanceof AttackGoal)) {
             setMeleeAttackAction();
+        }
+        else if (isAxe) {
+            foundGoal = true;
         }
     }
 
@@ -140,11 +145,14 @@ public class BlockletGoalManager {
      * Adds the husbandry goal depending on status of main hand equipment slot.
      */
     public void updateHusbandryGoal() {
-        final boolean isSword = blocklet.getItemBySlot(EquipmentSlot.MAINHAND).is(ItemTags.SWORDS);
+        final boolean isSword = blocklet.getEquippedItem().is(ItemTags.SWORDS);
         final Goal actionGoal = getActionGoal();
 
         if (isSword && !(actionGoal instanceof HusbandryGoal)) {
             setHusbandryAttackAction();
+        }
+        else if (isSword) {
+            foundGoal = true;
         }
     }
 
@@ -154,8 +162,11 @@ public class BlockletGoalManager {
     public void updateStrollGoal() {
         final Goal actionGoal = getActionGoal();
 
-        if (!setNewGoal && !(actionGoal instanceof RandomStrollGoal)) {
+        if (!foundGoal && !(actionGoal instanceof RandomStrollGoal)) {
             setStrollAction();
+        }
+        else if (!foundGoal) {
+            foundGoal = true;
         }
     }
 }
